@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Upload tài liệu và hỏi đáp bằng XLM-RoBERTa">
+    <title>Vietnamese QA | Trợ lý tài liệu</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/" aria-label="Vietnamese QA trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7.2 3.5h9.6A3.2 3.2 0 0 1 20 6.7v7.1a3.2 3.2 0 0 1-3.2 3.2h-4l-4.7 3.5v-3.5H7.2A3.2 3.2 0 0 1 4 13.8V6.7a3.2 3.2 0 0 1 3.2-3.2Z"/><path d="M8.2 8.1h7.6M8.2 11.1h5.2"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Vietnamese QA</strong><small>Trợ lý tài liệu thông minh</small></span>
+    </a>
+    <span class="model-status"><i class="status-dot"></i><span>Mô hình sẵn sàng</span></span>
+</header>
+
+<main class="page">
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow"><i></i> HỎI ĐÁP TÀI LIỆU TIẾNG VIỆT</span>
+            <h1>Đặt câu hỏi.<br><span>Nhận câu trả lời.</span></h1>
+            <p>Trích xuất câu trả lời chính xác từ tài liệu của bạn bằng công nghệ tìm kiếm BM25 và mô hình XLM-RoBERTa.</p>
+        </div>
+        <div class="hero-stats" aria-label="Thông tin hệ thống">
+            <div><strong>BM25</strong><span>Truy xuất tài liệu</span></div>
+            <div><strong>XLM-R</strong><span>Trích xuất câu trả lời</span></div>
+        </div>
+    </section>
+
+    <section class="card upload-card">
+        <div class="section-heading">
+            <span class="step">01</span>
+            <div><h2>Tải tài liệu lên</h2><p>PDF, DOCX hoặc TXT · tối đa 20 MB mỗi file</p></div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+            <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg>
+            </span>
+            <div class="drop-copy"><strong>Kéo thả tài liệu vào đây</strong><span>hoặc chọn file từ máy tính</span></div>
+            <label class="file-picker" for="filesInput">Chọn tài liệu</label>
+            <input id="filesInput" type="file" accept=".pdf,.docx,.txt" multiple>
+        </div>
+
+        <div class="upload-actions">
+            <div id="uploadStatus" class="status-message" aria-live="polite">Chưa có file nào được chọn</div>
+            <button id="uploadBtn" class="primary-button compact">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg>
+                Tải lên
+            </button>
+        </div>
+
+        <div class="documents-heading">
+            <strong>Tài liệu đã tải lên <span id="documentCount" class="count-badge">0</span></strong>
+            <button id="refreshBtn" class="text-button"><span aria-hidden="true">↻</span> Làm mới</button>
+        </div>
+        <div id="documentsList" class="documents-list"><p class="muted">Đang tải danh sách tài liệu...</p></div>
+    </section>
+
+    <section class="workspace">
+        <article class="card question-card">
+            <div class="section-heading">
+                <span class="step">02</span>
+                <div><h2>Đặt câu hỏi</h2><p>Tìm câu trả lời trong tài liệu đã chọn</p></div>
+            </div>
+            <label class="field-label" for="question">Nội dung câu hỏi</label>
+            <div class="question-wrap">
+                <textarea id="question" class="question-input" rows="5" placeholder="Ví dụ: Nội dung chính của tài liệu là gì?"></textarea>
+                <span class="question-hint">Nhấn Enter để gửi · Shift + Enter để xuống dòng</span>
+            </div>
+            <label class="checkbox-label"><input id="allDocuments" type="checkbox" checked><span><strong>Tìm trong tất cả tài liệu</strong><small>Tự động chọn toàn bộ tài liệu</small></span></label>
+            <button id="askBtn" class="primary-button ask-button"><span>Đặt câu hỏi</span><span class="arrow">→</span></button>
+        </article>
+
+        <article class="card result-card">
+            <div class="section-heading">
+                <span class="step">03</span>
+                <div><h2>Câu trả lời</h2><p>Kết quả do mô hình trích xuất</p></div>
+            </div>
+            <div id="result" class="empty-state">
+                <div class="empty-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8.2 9.5h7.6M8.2 12.5h5.1M7.2 3.5h9.6A3.2 3.2 0 0 1 20 6.7v7.1a3.2 3.2 0 0 1-3.2 3.2h-4l-4.7 3.5v-3.5H7.2A3.2 3.2 0 0 1 4 13.8V6.7a3.2 3.2 0 0 1 3.2-3.2Z"/></svg>
+                </div>
+                <h3>Chưa có câu trả lời</h3>
+                <p>Tải tài liệu và nhập câu hỏi để bắt đầu tìm kiếm.</p>
+            </div>
+        </article>
+    </section>
+
+    <section class="card source-card">
+        <div class="section-heading">
+            <span class="step">04</span>
+            <div><h2>Đoạn văn bản nguồn</h2><p>Nội dung tài liệu liên quan đến câu trả lời</p></div>
+        </div>
+        <div id="sourceInfo" class="source-info"></div>
+        <div id="sourcePassage" class="source-text empty-source">Nguồn tài liệu sẽ hiển thị tại đây sau khi đặt câu hỏi.</div>
+    </section>
+
+    <footer><span>Vietnamese QA System</span><i></i>BM25 Retrieval + XLM-RoBERTa</footer>
+</main>
+<script src="/js/app.js"></script>
+</body>
+</html>
