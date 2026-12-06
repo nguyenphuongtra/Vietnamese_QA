@@ -5,3 +5,4 @@ __pycache__/
 .env
 .pytest_cache/
 uploads/
+xlmr_viquad_best_model/model.safetensors
