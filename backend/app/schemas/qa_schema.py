@@ -43,3 +43,4 @@ class DocumentQuestionResponse(BaseModel):
     processing_time_ms: float
     model_name: str
     device: str
+    debug: dict | None = None

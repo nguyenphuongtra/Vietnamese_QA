@@ -93,10 +93,11 @@ class QAService:
                 else:
                     context_offsets.append((-1, -1))
 
-            features.append({
-                "input_ids": encoded["input_ids"][feature_idx],
-                "attention_mask": encoded["attention_mask"][feature_idx],
-            })
+            feature = {"input_ids": encoded["input_ids"][feature_idx],
+                       "attention_mask": encoded["attention_mask"][feature_idx]}
+            if "token_type_ids" in encoded:
+                feature["token_type_ids"] = encoded["token_type_ids"][feature_idx]
+            features.append(feature)
             feature_offsets.append(context_offsets)
 
         # Pad all overflow features, then run them in manageable batches.
@@ -130,6 +131,8 @@ class QAService:
         best_span_score = -float("inf")
         best_char_start = -1
         best_char_end = -1
+        best_start_logit = None
+        best_end_logit = None
 
         for feature_idx in range(feature_count):
             start_logits = all_start_logits[feature_idx]
@@ -187,6 +190,8 @@ class QAService:
                 best_span_score = candidate_score
                 best_char_start = int(offsets[token_start][0])
                 best_char_end = int(offsets[token_end][1])
+                best_start_logit = float(start_logits[token_start])
+                best_end_logit = float(end_logits[token_end])
 
         null_diff = (
             null_score - best_span_score
@@ -228,6 +233,10 @@ class QAService:
             # Positive values indicate the best span beat the null score.
             # This is a logit margin, not a calibrated probability.
             "answer_margin": answer_margin,
+            "null_score": null_score if null_diff is not None else None,
+            "span_score": best_span_score if null_diff is not None else None,
+            "start_logit": best_start_logit,
+            "end_logit": best_end_logit,
         }
 
 
